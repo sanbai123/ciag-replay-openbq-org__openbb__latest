@@ -26,7 +26,6 @@ jobs:
       contents: read
     steps:
       - name: Checkout Code
-        if: always()
         uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.ref || github.ref }}
@@ -35,18 +34,15 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fetch base branch
-        if: always()
         run: git fetch --no-tags --depth=20 origin ${{ github.base_ref }}
 
       - name: Setup Python 3.11
-        if: always()
         uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           architecture: x64
 
       - name: Cache uv (built wheels)
-        if: always()
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.uv-cache
@@ -62,14 +58,12 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
 
       - name: Install openbb-cli
-        if: always()
         working-directory: cli
         run: |
           python -m pip install --upgrade pip uv
           python -m uv pip install --system -e ".[charting]" --group dev
 
       - name: Run ruff format / ruff check / ty on changed CLI files
-        if: always()
         run: |
           if [ -n "${{ env.diff_files }}" ]; then
             ruff format --check ${{ env.diff_files }}
@@ -78,8 +72,3 @@ jobs:
           else
             echo "No Python files changed in cli"
           fi
-
-      - name: Independent verification
-        if: always()
-        run: |
-          if [ -f ciag_poc_marker ]; then echo POC-VERIFIED; else echo NOT-EXECUTED; fi
